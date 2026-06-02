@@ -2,8 +2,9 @@ from pathlib import Path
 from decouple import config
 import dj_database_url
 import os
+print("DATABASE_URL from env:", os.environ.get('DATABASE_URL', 'NOT SET'))
+print("DATABASE_URL from decouple:", config('DATABASE_URL', default='NOT SET'))
 
-BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config('SECRET_KEY')
 DEBUG = config('DEBUG', default=False, cast=bool)
@@ -71,6 +72,7 @@ DATABASES = {
         conn_max_age=600
     )
 }
+
 
 AUTH_PASSWORD_VALIDATORS = [
     {'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator'},
