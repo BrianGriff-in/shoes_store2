@@ -2,8 +2,6 @@ from pathlib import Path
 from decouple import config
 import dj_database_url
 import os
-print("DATABASE_URL from env:", os.environ.get('DATABASE_URL', 'NOT SET'))
-print("DATABASE_URL from decouple:", config('DATABASE_URL', default='NOT SET'))
 
 
 SECRET_KEY = config('SECRET_KEY')
