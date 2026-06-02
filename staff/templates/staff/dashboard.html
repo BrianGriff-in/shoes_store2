@@ -1,0 +1,68 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>Welcome back, {{ request.user.display_name }} 👋</h4>
+    <div class="breadcrumb">Staff Portal</div>
+  </div>
+</div>
+
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fa fa-box"></i></div>
+    <div>
+      <div class="stat-value">{{ total_products }}</div>
+      <div class="stat-label">Total Products</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fa fa-folder"></i></div>
+    <div>
+      <div class="stat-value">{{ total_categories }}</div>
+      <div class="stat-label">Categories</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon yellow"><i class="fa fa-users"></i></div>
+    <div>
+      <div class="stat-value">{{ total_staff }}</div>
+      <div class="stat-label">Staff Members</div>
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="fa fa-calendar-days"></i></div>
+    <div>
+      <div class="stat-value">{{ leave_pending }}</div>
+      <div class="stat-label">Pending Leave</div>
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+  <div class="card">
+    <div class="card-header">
+      <h5><i class="fa fa-bolt" style="color:var(--sidebar-accent)"></i> Quick Actions</h5>
+    </div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+      <a href="{% url 'staff_product_create' %}" class="btn btn-primary"><i class="fa fa-plus"></i> Add Product</a>
+      <a href="{% url 'staff_category_create' %}" class="btn btn-secondary"><i class="fa fa-plus"></i> Add Category</a>
+      <a href="{% url 'staff_promotion_create' %}" class="btn btn-secondary"><i class="fa fa-plus"></i> Add Promotion</a>
+      <a href="{% url 'staff_leave_create' %}" class="btn btn-secondary"><i class="fa fa-calendar-plus"></i> Request Leave</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <h5><i class="fa fa-link" style="color:var(--sidebar-accent)"></i> Manage</h5>
+    </div>
+    <div class="card-body" style="display:flex;flex-direction:column;gap:10px;">
+      <a href="{% url 'staff_product_list' %}" class="btn btn-secondary"><i class="fa fa-box"></i> Products</a>
+      <a href="{% url 'staff_stock_list' %}" class="btn btn-secondary"><i class="fa fa-warehouse"></i> Stock</a>
+      <a href="{% url 'staff_message_list' %}" class="btn btn-secondary"><i class="fa fa-message"></i> Messages</a>
+      <a href="{% url 'staff_leave_list' %}" class="btn btn-secondary"><i class="fa fa-calendar-days"></i> My Leave</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

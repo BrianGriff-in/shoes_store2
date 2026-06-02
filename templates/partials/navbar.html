@@ -1,0 +1,162 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg sticky-top" style="background:#111; padding: 0 1.5rem;">
+
+  <!-- Logo -->
+  <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'home' %}">
+    <i class="fa fa-shoe-prints text-white fa-lg"></i>
+    <span style="color:#fff; font-weight:800; font-size:1.2rem; letter-spacing:1px;">KICKS</span>
+  </a>
+
+  <!-- Mobile toggler -->
+  <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+    <i class="fa fa-bars text-white"></i>
+  </button>
+
+  <div class="collapse navbar-collapse" id="navMain">
+
+    <!-- Categories dropdown -->
+    <ul class="navbar-nav me-auto ms-3 gap-1">
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle text-white fw-semibold" href="#" data-bs-toggle="dropdown">
+          Categories
+        </a>
+        <ul class="dropdown-menu shadow border-0 rounded-3 p-2">
+          <li><a class="dropdown-item rounded-2" href="{% url 'product_list' %}">All Products</a></li>
+          <li><hr class="dropdown-divider"></li>
+          {% for cat in nav_categories %}
+          <li>
+            <a class="dropdown-item rounded-2 fw-semibold" href="{% url 'product_list' %}?category={{ cat.id }}">
+              {{ cat.name }}
+            </a>
+          </li>
+          {% for child in cat.children.all %}
+          <li>
+            <a class="dropdown-item rounded-2 ps-4" href="{% url 'product_list' %}?category={{ child.id }}">
+              {{ child.name }}
+            </a>
+          </li>
+          {% endfor %}
+          {% endfor %}
+        </ul>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-white" href="{% url 'product_list' %}?gender=male">Men</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-white" href="{% url 'product_list' %}?gender=female">Women</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link text-white" href="{% url 'product_list' %}?gender=kids">Kids</a>
+      </li>
+    </ul>
+
+    <!-- Search -->
+    <form class="d-flex me-3" method="GET" action="{% url 'product_list' %}">
+      <div class="input-group" style="width:260px;">
+        <input type="text" name="search" class="form-control border-0 rounded-pill rounded-end"
+               placeholder="Search shoes..." value="{{ request.GET.search }}"
+               style="font-size:13px; padding: 8px 16px;">
+        <button class="btn btn-light rounded-pill rounded-start border-0 ms-1" type="submit">
+          <i class="fa fa-search fa-sm"></i>
+        </button>
+      </div>
+    </form>
+
+    <!-- Right side -->
+    <ul class="navbar-nav align-items-center gap-2">
+
+      <!-- Cart icon -->
+      <li class="nav-item">
+        <a class="nav-link text-white position-relative" href="{% url 'cart' %}">
+          <i class="fa fa-shopping-cart fa-lg"></i>
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                id="cartBadge"
+                style="font-size:10px; {% if not cart_count %}display:none{% endif %}">
+            {{ cart_count|default:"0" }}
+          </span>
+        </a>
+      </li>
+
+      {% if user.is_authenticated %}
+      <!-- Profile dropdown -->
+      <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2 text-white" href="#"
+           data-bs-toggle="dropdown">
+          <div style="width:32px; height:32px; border-radius:50%; background:#444;
+                      display:flex; align-items:center; justify-content:center;
+                      font-weight:700; font-size:13px; color:#fff;">
+            {{ user.username|first|upper }}
+          </div>
+          <span style="font-size:14px;">{{ user.username }}</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3 p-2">
+
+          <!-- Shared: Profile -->
+          <li>
+            <a class="dropdown-item rounded-2" href="{% url 'profile' %}">
+              <i class="fa fa-user me-2 text-muted"></i>My Profile
+            </a>
+          </li>
+
+          <!-- User only -->
+          {% if user.role == 'user' %}
+          <li>
+            <a class="dropdown-item rounded-2" href="{% url 'order_list' %}">
+              <i class="fa fa-box me-2 text-muted"></i>My Orders
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item rounded-2" href="{% url 'favourite_list' %}">
+              <i class="fa fa-heart me-2 text-muted"></i>Favourites
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item rounded-2" href="{% url 'complaint_list' %}">
+              <i class="fa fa-comment-dots me-2 text-muted"></i>My Complaints
+            </a>
+          </li>
+          {% endif %}
+
+          <!-- Staff & Admin -->
+          {% if user.role == 'staff' or user.role == 'admin' %}
+          <li>
+            <a class="dropdown-item rounded-2" href="{% url 'staff_dashboard' %}">
+              <i class="fa fa-gauge me-2 text-muted"></i>Staff Portal
+            </a>
+          </li>
+          {% endif %}
+
+          <!-- Admin only -->
+          {% if user.role == 'admin' %}
+          <li>
+            <a class="dropdown-item rounded-2" href="{% url 'admin_dashboard' %}">
+              <i class="fa fa-shield-halved me-2 text-muted"></i>Admin Panel
+            </a>
+          </li>
+          {% endif %}
+
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <a class="dropdown-item rounded-2 text-danger" href="{% url 'logout' %}"
+               onclick="event.preventDefault(); confirmAction('Are you sure you want to logout?', () => window.location.href=this.href)">
+              <i class="fa fa-sign-out-alt me-2"></i>Logout
+            </a>
+          </li>
+
+        </ul>
+      </li>
+
+      {% else %}
+      <!-- Guest buttons -->
+      <li class="nav-item">
+        <a class="nav-link text-white" href="{% url 'login' %}" style="font-size:14px;">Login</a>
+      </li>
+      <li class="nav-item">
+        <a class="btn btn-light rounded-pill px-3 fw-semibold" href="{% url 'register' %}"
+           style="font-size:13px;">Register</a>
+      </li>
+      {% endif %}
+
+    </ul>
+  </div>
+</nav>

@@ -1,0 +1,45 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+{% block title %}{% if staff %}Edit Staff{% else %}Add Staff{% endif %}{% endblock %}
+{% block topbar_title %}{% if staff %}Edit Staff{% else %}Add Staff{% endif %}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>{% if staff %}Edit Staff{% else %}Add Staff{% endif %}</h4>
+    <div class="breadcrumb"><a href="{% url 'admin_staff_list' %}">Staff</a> / {% if staff %}Edit{% else %}Create{% endif %}</div>
+  </div>
+</div>
+<div class="card" style="max-width:520px">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" name="username" value="{{ staff.username|default:'' }}" {% if staff %}readonly{% endif %} required>
+      </div>
+      <div class="form-group">
+        <label>Password {% if staff %}<span style="font-weight:400;color:var(--text-muted)">(leave blank to keep current)</span>{% endif %}</label>
+        <input type="password" name="password" {% if not staff %}required{% endif %}>
+      </div>
+      <div class="form-group">
+        <label>Display Name</label>
+        <input type="text" name="display_name" value="{{ staff.display_name|default:'' }}">
+      </div>
+      {% if staff %}
+      <div class="form-group">
+        <label>Incentive ($)</label>
+        <input type="number" name="incentive" value="{{ staff.incentive|default:'0' }}" min="0" step="0.01">
+      </div>
+      <div class="form-group">
+        <label>Holiday Balance (days)</label>
+        <input type="number" name="holiday_balance" value="{{ staff.holiday_balance|default:'0' }}" min="0">
+      </div>
+      {% endif %}
+      <div style="display:flex;gap:12px;margin-top:8px">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button>
+        <a href="{% url 'admin_staff_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

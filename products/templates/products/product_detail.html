@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb" style="font-size:13px;">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-dark">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'product_list' %}" class="text-dark">Products</a></li>
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- Image -->
+    <div class="col-md-6">
+      {% if product.image %}
+      <img src="{{ product.image.url }}" class="detail-img" alt="{{ product.name }}">
+      {% else %}
+      <div class="detail-img d-flex align-items-center justify-content-center bg-light">
+        <i class="fa fa-shoe-prints fa-5x text-muted"></i>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Info -->
+    <div class="col-md-6">
+      <span class="badge bg-secondary mb-2">{{ product.category.name }}</span>
+      <span class="badge badge-{{ product.gender }} ms-1 mb-2">{{ product.get_gender_display }}</span>
+      <h2 class="fw-bold mb-1">{{ product.name }}</h2>
+
+      {% if product.discount > 0 %}
+      <span class="badge bg-danger mb-3">{{ product.discount|floatformat:0 }}% OFF</span>
+      {% endif %}
+
+      <p class="text-muted mb-4" style="font-size:15px;">{{ product.description }}</p>
+
+      <!-- Colors -->
+      <div class="mb-3">
+        <p class="fw-semibold mb-2" style="font-size:14px;">Color</p>
+        <div class="d-flex gap-2 flex-wrap">
+          {% for color in product.colors.all %}
+          <div class="color-swatch {% if not color.is_available %}unavailable{% endif %}"
+               style="background: {{ color.color_name }};"
+               data-color-id="{{ color.id }}"
+               title="{{ color.color_name }}{% if not color.is_available %} (unavailable){% endif %}">
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Sizes per color -->
+      <div class="mb-4">
+        <p class="fw-semibold mb-2" style="font-size:14px;">Size</p>
+        {% for color in product.colors.all %}
+        <div class="size-group d-flex flex-wrap gap-2 d-none" data-color-id="{{ color.id }}">
+          {% for size in color.sizes.all %}
+          <button class="size-btn {% if not size.is_available %}disabled{% endif %}"
+                  data-size-id="{{ size.id }}"
+                  {% if not size.is_available %}disabled{% endif %}>
+            {{ size.size_label }}
+          </button>
+          {% endfor %}
+        </div>
+        {% endfor %}
+        <p class="text-muted" id="sizePlaceholder" style="font-size:13px;">Select a color to see sizes</p>
+      </div>
+
+      <!-- Actions -->
+      <div class="d-flex gap-3 flex-wrap">
+        <button class="btn btn-dark rounded-pill px-4 fw-semibold"
+                onclick="addToCart(null, null, '{{ product.name|escapejs }}')">
+          <i class="fa fa-shopping-cart me-2"></i>Add to Cart
+        </button>
+        <button class="btn btn-outline-dark rounded-pill px-4 fw-semibold"
+                onclick="addToFavourite({{ product.pk }}, '{{ product.name|escapejs }}')">
+          <i class="fa fa-heart me-2"></i>Favourite
+        </button>
+      </div>
+
+      <!-- Stock badge -->
+      {% if product.stock %}
+      <p class="mt-3" style="font-size:13px; color:#888;">
+        <i class="fa fa-box me-1"></i>
+        {% if product.stock.quantity > 0 %}
+          In stock ({{ product.stock.quantity }} left)
+        {% else %}
+          <span class="text-danger">Out of stock</span>
+        {% endif %}
+      </p>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endblock %}

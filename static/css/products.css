@@ -1,0 +1,194 @@
+/* ── Product Cards ─────────────────────────────── */
+.product-card {
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  transition: transform .2s, box-shadow .2s;
+  cursor: pointer;
+}
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(0,0,0,.15);
+}
+.product-card .card-img-top {
+  height: 220px;
+  object-fit: cover;
+  background: #f3f3f3;
+}
+.product-card .badge-gender {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.product-card .badge-discount {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: #e74c3c;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.product-card .card-body {
+  padding: 1rem 1.1rem;
+}
+.product-card .card-title {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.product-card .card-category {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 8px;
+}
+.product-card .color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px #ccc;
+  margin-right: 3px;
+}
+
+/* ── Gender color chips ───────────────────────── */
+.badge-male   { background: #3b82f6; color: #fff; }
+.badge-female { background: #ec4899; color: #fff; }
+.badge-kids   { background: #f59e0b; color: #fff; }
+
+/* ── Hero / Carousel ──────────────────────────── */
+.hero-carousel {
+  height: 420px;
+  overflow: hidden;
+}
+.hero-carousel .carousel-inner,
+.hero-carousel .carousel-item {
+  height: 100%;
+}
+.carousel-slide-bg {
+  height: 100%;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  align-items: center;
+}
+.hero-carousel .carousel-caption {
+  position: static;
+  text-align: left;
+  padding: 0 3rem;
+}
+.hero-carousel .carousel-caption h2 {
+  font-size: 2.4rem;
+  font-weight: 800;
+  color: #fff;
+}
+.hero-carousel .carousel-caption p {
+  color: rgba(255,255,255,.75);
+  font-size: 1.1rem;
+}
+
+/* ── Category pills ───────────────────────────── */
+.category-pill {
+  display: inline-block;
+  padding: 6px 18px;
+  border-radius: 30px;
+  border: 1.5px solid #dee2e6;
+  font-size: 13px;
+  font-weight: 600;
+  color: #444;
+  text-decoration: none;
+  transition: all .15s;
+  white-space: nowrap;
+}
+.category-pill:hover,
+.category-pill.active {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+/* ── Filters sidebar ──────────────────────────── */
+.filter-card {
+  border-radius: 14px;
+  border: 1.5px solid #eee;
+  padding: 1.2rem 1.3rem;
+}
+.filter-card .form-check-label {
+  font-size: 14px;
+}
+.filter-section-title {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+  color: #888;
+  margin-bottom: .6rem;
+}
+
+/* ── Product Detail ───────────────────────────── */
+.detail-img {
+  border-radius: 18px;
+  width: 100%;
+  max-height: 460px;
+  object-fit: cover;
+  background: #f5f5f5;
+}
+.size-btn {
+  width: 52px;
+  height: 42px;
+  border-radius: 10px;
+  border: 1.5px solid #ddd;
+  font-size: 13px;
+  font-weight: 600;
+  background: #fff;
+  cursor: pointer;
+  transition: all .15s;
+}
+.size-btn:hover:not(.disabled) { border-color: #111; background: #111; color: #fff; }
+.size-btn.selected            { border-color: #111; background: #111; color: #fff; }
+.size-btn.disabled            { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+.color-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color .15s;
+}
+.color-swatch.selected { border-color: #111; }
+.color-swatch.unavailable { opacity: .3; cursor: not-allowed; }
+
+/* ── View more btn ────────────────────────────── */
+.btn-view-more {
+  border: 2px solid #111;
+  color: #111;
+  border-radius: 30px;
+  padding: 10px 40px;
+  font-weight: 700;
+  letter-spacing: .3px;
+  transition: all .2s;
+}
+.btn-view-more:hover { background: #111; color: #fff; }
+
+/* ── Search bar ───────────────────────────────── */
+.search-bar {
+  border-radius: 30px;
+  border: 1.5px solid #ddd;
+  padding: 10px 20px;
+  font-size: 14px;
+  width: 100%;
+}
+.search-bar:focus { outline: none; border-color: #111; box-shadow: none; }

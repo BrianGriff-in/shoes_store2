@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shoes Store{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Carousel -->
+<div id="heroCarousel" class="carousel slide mb-5" data-bs-ride="carousel">
+  <div class="carousel-indicators">
+    {% for item in carousel_items %}
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="{{ forloop.counter0 }}"
+      {% if forloop.first %}class="active"{% endif %}></button>
+    {% empty %}
+    <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+    {% endfor %}
+  </div>
+
+  <div class="carousel-inner hero-carousel">
+    {% for item in carousel_items %}
+    <div class="carousel-item {% if forloop.first %}active{% endif %}">
+      <div class="carousel-slide-bg"
+           {% if item.image %}style="background-image: linear-gradient(rgba(0,0,0,.4), rgba(0,0,0,.4)), url('{{ item.image }}')"{% endif %}>
+        <div class="container">
+          <div class="carousel-caption">
+            <h2>{{ item.label }}</h2>
+            <p>{{ item.sub }}</p>
+            <a href="{{ item.url }}" class="btn btn-light btn-lg rounded-pill px-4 fw-bold">Shop Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="carousel-item active">
+      <div class="carousel-slide-bg">
+        <div class="container">
+          <div class="carousel-caption">
+            <h2>New Season. New Kicks.</h2>
+            <p>Discover the latest styles for men, women & kids.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-light btn-lg rounded-pill px-4 fw-bold">Shop Now</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </button>
+  <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </button>
+</div>
+
+<div class="container">
+
+  <!-- Category pills -->
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <a href="{% url 'product_list' %}" class="category-pill active">All</a>
+    {% for cat in categories %}
+    <a href="{% url 'product_list' %}?category={{ cat.id }}" class="category-pill">{{ cat.name }}</a>
+    {% if cat.children.all %}
+    <div class="dropdown d-inline-block">
+      <a class="category-pill dropdown-toggle" href="#" data-bs-toggle="dropdown">
+        {{ cat.name }} <i class="fa fa-chevron-down fa-xs"></i>
+      </a>
+      <ul class="dropdown-menu shadow-sm border-0 rounded-3">
+        {% for child in cat.children.all %}
+        <li>
+          <a class="dropdown-item" href="{% url 'product_list' %}?category={{ child.id }}">{{ child.name }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+    {% endfor %}
+  </div>
+
+  <!-- Section title -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Latest Products</h5>
+    <a href="{% url 'product_list' %}" class="text-dark fw-semibold text-decoration-none" style="font-size:13px;">
+      View all <i class="fa fa-arrow-right fa-xs"></i>
+    </a>
+  </div>
+
+  <!-- Product grid -->
+  <div class="row g-3" id="productGrid">
+    {% for product in products %}
+    <div class="col-6 col-md-4 col-lg-3 product-card-wrapper" data-name="{{ product.name }}">
+      <a href="{% url 'product_detail' product.pk %}" class="text-decoration-none text-dark">
+        <div class="card product-card">
+          <div class="position-relative">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+            {% else %}
+            <div class="card-img-top d-flex align-items-center justify-content-center bg-light">
+              <i class="fa fa-shoe-prints fa-3x text-muted"></i>
+            </div>
+            {% endif %}
+            <span class="badge-gender badge-{{ product.gender }}">{{ product.get_gender_display }}</span>
+            {% if product.discount > 0 %}
+            <span class="badge-discount">-{{ product.discount|floatformat:0 }}%</span>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <p class="card-category">{{ product.category.name }}</p>
+            <h6 class="card-title">{{ product.name }}</h6>
+            <div class="d-flex gap-1 mt-1">
+              {% for color in product.colors.all|slice:":5" %}
+              <span class="color-dot" style="background:{{ color.color_name }}"
+                    title="{{ color.color_name }}"></span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5 text-muted">
+      <i class="fa fa-box-open fa-3x mb-3"></i>
+      <p>No products yet.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- View more -->
+  {% if products|length >= 12 %}
+  <div class="text-center mt-5">
+    <a href="{% url 'product_list' %}" class="btn btn-view-more">View More</a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow p-4">
+        <h3 class="mb-4"><i class="fa fa-user-circle me-2"></i>My Profile</h3>
+        <p><i class="fa fa-user me-2 text-muted"></i><strong>Username:</strong> {{ request.user.username }}</p>
+        <p><i class="fa fa-envelope me-2 text-muted"></i><strong>Email:</strong> {{ request.user.email|default:"—" }}</p>
+        <p><i class="fa fa-id-badge me-2 text-muted"></i><strong>Display Name:</strong> {{ request.user.display_name|default:"—" }}</p>
+        <p><i class="fa fa-calendar me-2 text-muted"></i><strong>Member since:</strong> {{ request.user.created_at|date:"d M Y" }}</p>
+        <hr>
+        <a href="{% url 'logout' %}" class="btn btn-outline-secondary me-2">
+          <i class="fa fa-sign-out-alt me-1"></i>Logout
+        </a>
+        <a href="{% url 'delete_account' %}" class="btn btn-outline-danger">
+          <i class="fa fa-trash me-1"></i>Delete Account
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

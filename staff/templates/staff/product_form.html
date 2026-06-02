@@ -1,0 +1,73 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}{% if product %}Edit{% else %}Add{% endif %} Product{% endblock %}
+{% block topbar_title %}{% if product %}Edit{% else %}Add{% endif %} Product{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>{% if product %}Edit Product{% else %}New Product{% endif %}</h4>
+    <div class="breadcrumb">
+      <a href="{% url 'staff_dashboard' %}">Dashboard</a> /
+      <a href="{% url 'staff_product_list' %}">Products</a> /
+      {% if product %}Edit{% else %}Add{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="max-width:620px">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" name="name" value="{{ product.name|default:'' }}" required>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-group">
+          <label>Category</label>
+          <select name="category_id" required>
+            <option value="">— Select —</option>
+            {% for c in categories %}
+            <option value="{{ c.pk }}" {% if product.category_id == c.pk %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <select name="gender" required>
+            <option value="">— Select —</option>
+            <option value="male"   {% if product.gender == 'male' %}selected{% endif %}>Male</option>
+            <option value="female" {% if product.gender == 'female' %}selected{% endif %}>Female</option>
+            <option value="kids"   {% if product.gender == 'kids' %}selected{% endif %}>Kids</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="form-group">
+          <label>Price ($)</label>
+          <input type="number" name="price" step="0.01" value="{{ product.price|default:'' }}" required>
+        </div>
+        <div class="form-group">
+          <label>Discount (%)</label>
+          <input type="number" name="discount" min="0" max="100" value="{{ product.discount|default:0 }}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description">{{ product.description|default:'' }}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Image</label>
+        {% if product.image %}
+          <img src="{{ product.image.url }}" style="display:block;width:80px;height:80px;object-fit:cover;border-radius:8px;margin-bottom:8px">
+        {% endif %}
+        <input type="file" name="image" accept="image/*" style="padding:6px">
+      </div>
+      <div style="display:flex;gap:10px">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save</button>
+        <a href="{% url 'staff_product_list' %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

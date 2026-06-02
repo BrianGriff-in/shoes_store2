@@ -1,0 +1,38 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}{% if color %}Edit{% else %}Add{% endif %} Color{% endblock %}
+{% block topbar_title %}{% if color %}Edit{% else %}Add{% endif %} Color{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>{% if color %}Edit Color{% else %}Add Color{% endif %} — {{ product.name }}</h4>
+    <div class="breadcrumb">
+      <a href="{% url 'staff_product_list' %}">Products</a> /
+      <a href="{% url 'staff_color_list' product.pk %}">Colors</a> /
+      {% if color %}Edit{% else %}Add{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="max-width:480px">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Color Name</label>
+        <input type="text" name="color_name" value="{{ color.color_name|default:'' }}" placeholder="e.g. Red, Navy Blue" required>
+      </div>
+      <div class="form-group">
+        <div class="form-check">
+          <input type="checkbox" name="is_available" id="is_available" {% if not color or color.is_available %}checked{% endif %}>
+          <label for="is_available">Available</label>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save</button>
+        <a href="{% url 'staff_color_list' product.pk %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

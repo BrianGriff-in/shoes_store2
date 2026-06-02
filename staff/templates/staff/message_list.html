@@ -1,0 +1,39 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}Messages{% endblock %}
+{% block topbar_title %}Messages{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>Messages</h4>
+    <div class="breadcrumb"><a href="{% url 'staff_dashboard' %}">Dashboard</a> / Messages</div>
+  </div>
+</div>
+
+<div class="card" style="max-width:600px">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>User</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for u in user_list %}
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="width:36px;height:36px;font-size:13px">{{ u.username|first|upper }}</div>
+              <strong>{{ u.username }}</strong>
+            </div>
+          </td>
+          <td>
+            <a href="{% url 'staff_message_thread' u.pk %}" class="btn btn-sm btn-primary"><i class="fa fa-message"></i> Open Chat</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="2" style="text-align:center;color:var(--text-muted);padding:32px">No messages yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

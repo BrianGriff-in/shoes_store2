@@ -1,0 +1,75 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+{% block title %}Complaint #{{ complaint.pk }}{% endblock %}
+{% block topbar_title %}Complaint Detail{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>Complaint #{{ complaint.pk }}</h4>
+    <div class="breadcrumb"><a href="{% url 'admin_complaint_list' %}">Complaints</a> / #{{ complaint.pk }}</div>
+  </div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start">
+  <div style="display:flex;flex-direction:column;gap:20px">
+
+    <!-- Complaint message -->
+    <div class="card">
+      <div class="card-header"><h5>Customer Message</h5></div>
+      <div class="card-body">
+        <div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:12px">
+          <div class="avatar">{{ complaint.user.username|first|upper }}</div>
+          <div>
+            <p style="font-weight:700;margin-bottom:2px">{{ complaint.user.username }}</p>
+            <p style="font-size:12px;color:var(--text-muted)">{{ complaint.created_at|date:"M d, Y — g:i A" }}</p>
+          </div>
+        </div>
+        <p style="font-size:14px;line-height:1.7">{{ complaint.message }}</p>
+      </div>
+    </div>
+
+    <!-- Existing reply -->
+    {% if complaint.reply %}
+    <div class="card">
+      <div class="card-header"><h5>Your Reply</h5></div>
+      <div class="card-body">
+        <p style="font-size:14px;line-height:1.7">{{ complaint.reply }}</p>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:8px">
+          Replied by {{ complaint.replied_by.username }} on {{ complaint.updated_at|date:"M d, Y" }}
+        </p>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Reply form -->
+    {% if complaint.status == 'pending' %}
+    <div class="card">
+      <div class="card-header"><h5>Write Reply</h5></div>
+      <div class="card-body">
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <textarea name="reply" rows="5" placeholder="Write your reply..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i> Send Reply</button>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Info sidebar -->
+  <div class="card">
+    <div class="card-body">
+      <h6 style="font-weight:700;margin-bottom:16px">Info</h6>
+      <p style="font-size:13px;margin-bottom:8px"><strong>Customer:</strong> {{ complaint.user.username }}</p>
+      <p style="font-size:13px;margin-bottom:8px"><strong>Date:</strong> {{ complaint.created_at|date:"M d, Y" }}</p>
+      <p style="font-size:13px;margin-bottom:0">
+        <strong>Status:</strong>
+        <span class="badge {% if complaint.status == 'replied' %}badge-success{% else %}badge-warning{% endif %}">
+          {{ complaint.get_status_display }}
+        </span>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

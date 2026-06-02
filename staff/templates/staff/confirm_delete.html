@@ -1,0 +1,20 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}Delete {{ type }}{% endblock %}
+{% block topbar_title %}Delete {{ type }}{% endblock %}
+
+{% block content %}
+<div style="max-width:480px;margin:0 auto;text-align:center;padding-top:40px">
+  <div style="width:64px;height:64px;background:rgba(233,69,96,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;color:var(--danger)">
+    <i class="fa fa-triangle-exclamation"></i>
+  </div>
+  <h4 style="font-size:20px;margin-bottom:8px">Delete {{ type }}?</h4>
+  <p style="color:var(--text-muted);margin-bottom:28px">
+    You're about to delete <strong>{{ object }}</strong>. This action cannot be undone.
+  </p>
+  <form method="post" style="display:flex;justify-content:center;gap:12px">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger"><i class="fa fa-trash"></i> Yes, Delete</button>
+    <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
+  </form>
+</div>
+{% endblock %}

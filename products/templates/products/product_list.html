@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Products{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/products.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+  <div class="row">
+
+    <!-- Sidebar filters -->
+    <div class="col-lg-3 mb-4">
+      <form method="GET" id="filterForm">
+        <div class="filter-card mb-3">
+          <p class="filter-section-title">Search</p>
+          <input type="text" name="search" class="search-bar" id="searchInput"
+                 placeholder="Search products..." value="{{ request.GET.search }}">
+        </div>
+
+        <div class="filter-card mb-3">
+          <p class="filter-section-title">Gender</p>
+          {% for val, label in gender_choices %}
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="gender"
+                   id="gender_{{ val }}" value="{{ val }}"
+                   {% if request.GET.gender == val %}checked{% endif %}
+                   onchange="document.getElementById('filterForm').submit()">
+            <label class="form-check-label" for="gender_{{ val }}">{{ label }}</label>
+          </div>
+          {% endfor %}
+          {% if request.GET.gender %}
+          <a href="?{% if request.GET.search %}search={{ request.GET.search }}&{% endif %}{% if request.GET.category %}category={{ request.GET.category }}{% endif %}"
+             class="text-danger" style="font-size:12px;">Clear</a>
+          {% endif %}
+        </div>
+
+        <div class="filter-card">
+          <p class="filter-section-title">Category</p>
+          {% for cat in categories %}
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="category"
+                   id="cat_{{ cat.id }}" value="{{ cat.id }}"
+                   {% if request.GET.category == cat.id|stringformat:"s" %}checked{% endif %}
+                   onchange="document.getElementById('filterForm').submit()">
+            <label class="form-check-label" for="cat_{{ cat.id }}">{{ cat.name }}</label>
+          </div>
+          {% for child in cat.children.all %}
+          <div class="form-check ms-3">
+            <input class="form-check-input" type="radio" name="category"
+                   id="cat_{{ child.id }}" value="{{ child.id }}"
+                   {% if request.GET.category == child.id|stringformat:"s" %}checked{% endif %}
+                   onchange="document.getElementById('filterForm').submit()">
+            <label class="form-check-label" for="cat_{{ child.id }}">{{ child.name }}</label>
+          </div>
+          {% endfor %}
+          {% endfor %}
+        </div>
+      </form>
+    </div>
+
+    <!-- Product grid -->
+    <div class="col-lg-9">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <p class="text-muted mb-0" style="font-size:14px;">
+          {{ products|length }} product{{ products|length|pluralize }} found
+        </p>
+      </div>
+
+      <div class="row g-3" id="productGrid">
+        {% for product in products %}
+        <div class="col-6 col-md-4 product-card-wrapper" data-name="{{ product.name }}">
+          <a href="{% url 'product_detail' product.pk %}" class="text-decoration-none text-dark">
+            <div class="card product-card">
+              <div class="position-relative">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                {% else %}
+                <div class="card-img-top d-flex align-items-center justify-content-center bg-light">
+                  <i class="fa fa-shoe-prints fa-3x text-muted"></i>
+                </div>
+                {% endif %}
+                <span class="badge-gender badge-{{ product.gender }}">{{ product.get_gender_display }}</span>
+                {% if product.discount > 0 %}
+                <span class="badge-discount">-{{ product.discount|floatformat:0 }}%</span>
+                {% endif %}
+              </div>
+              <div class="card-body">
+                <p class="card-category">{{ product.category.name }}</p>
+                <h6 class="card-title">{{ product.name }}</h6>
+                <div class="d-flex gap-1 mt-1">
+                  {% for color in product.colors.all|slice:":5" %}
+                  <span class="color-dot" style="background:{{ color.color_name }}"
+                        title="{{ color.color_name }}"></span>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </a>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5 text-muted">
+          <i class="fa fa-search fa-3x mb-3"></i>
+          <p>No products match your filters.</p>
+          <a href="{% url 'product_list' %}" class="btn btn-dark rounded-pill px-4">Clear filters</a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% load static %}
+{% load custom_filters %}
+<footer style="background:#111; color:#aaa; padding: 3rem 1.5rem 1.5rem; margin-top: 4rem;">
+  <div class="container">
+    <div class="row g-4 mb-4">
+
+      <div class="col-md-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <i class="fa fa-shoe-prints text-white fa-lg"></i>
+          <span style="color:#fff; font-weight:800; font-size:1.1rem; letter-spacing:1px;">KICKS</span>
+        </div>
+        <p style="font-size:13px; line-height:1.8;">
+          Premium footwear for men, women & kids.<br>
+          Quality shoes delivered to your door.
+        </p>
+        <div class="d-flex gap-3 mt-3">
+          <a href="#" style="color:#aaa; font-size:18px;"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" style="color:#aaa; font-size:18px;"><i class="fab fa-tiktok"></i></a>
+          <a href="#" style="color:#aaa; font-size:18px;"><i class="fab fa-telegram"></i></a>
+          <a href="#" style="color:#aaa; font-size:18px;"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <p style="color:#fff; font-weight:700; font-size:14px; margin-bottom:1rem;">Shop</p>
+        <ul class="list-unstyled" style="font-size:13px; line-height:2.2;">
+          <li><a href="{% url 'product_list' %}?gender=male" class="text-decoration-none" style="color:#aaa;">Men</a></li>
+          <li><a href="{% url 'product_list' %}?gender=female" class="text-decoration-none" style="color:#aaa;">Women</a></li>
+          <li><a href="{% url 'product_list' %}?gender=kids" class="text-decoration-none" style="color:#aaa;">Kids</a></li>
+          <li><a href="{% url 'product_list' %}" class="text-decoration-none" style="color:#aaa;">All Products</a></li>
+        </ul>
+      </div>
+
+      <div class="col-md-4">
+        <p style="color:#fff; font-weight:700; font-size:14px; margin-bottom:1rem;">We Accept</p>
+        <div class="d-flex flex-wrap gap-2">
+          {% for method in 'Bakong,ABA,ACLEDA,Wing'|split:',' %}
+          <span style="background:#222; color:#fff; font-size:12px; font-weight:600;
+                       padding:6px 14px; border-radius:20px; border:1px solid #333;">
+            {{ method }}
+          </span>
+          {% endfor %}
+        </div>
+        <p style="color:#fff; font-weight:700; font-size:14px; margin: 1.5rem 0 .5rem;">Contact</p>
+        <p style="font-size:13px; line-height:2;">
+          <i class="fab fa-telegram me-2"></i>@kicksstore<br>
+          <i class="fab fa-facebook-f me-2"></i>Kicks Store KH
+        </p>
+      </div>
+
+    </div>
+    <hr style="border-color:#333;">
+    <p class="text-center mb-0" style="font-size:12px;">© 2026 Kicks. All rights reserved.</p>
+  </div>
+</footer>

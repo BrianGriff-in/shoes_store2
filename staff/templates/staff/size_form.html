@@ -1,0 +1,37 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}{% if size %}Edit{% else %}Add{% endif %} Size{% endblock %}
+{% block topbar_title %}{% if size %}Edit{% else %}Add{% endif %} Size{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>{% if size %}Edit Size{% else %}Add Size{% endif %} — {{ color.color_name }}</h4>
+    <div class="breadcrumb">
+      <a href="{% url 'staff_size_list' color.pk %}">Sizes</a> /
+      {% if size %}Edit{% else %}Add{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="card" style="max-width:480px">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      <div class="form-group">
+        <label>Size Label</label>
+        <input type="text" name="size_label" value="{{ size.size_label|default:'' }}" placeholder="e.g. 42, XL, 10.5" required>
+      </div>
+      <div class="form-group">
+        <div class="form-check">
+          <input type="checkbox" name="is_available" id="is_available" {% if not size or size.is_available %}checked{% endif %}>
+          <label for="is_available">Available</label>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button type="submit" class="btn btn-primary"><i class="fa fa-check"></i> Save</button>
+        <a href="{% url 'staff_size_list' color.pk %}" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}Update Stock{% endblock %}
+{% block topbar_title %}Stock{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>Update Stock</h4>
+    <div class="breadcrumb"><a href="{% url 'staff_stock_list' %}">Stock</a> / Update</div>
+  </div>
+</div>
+
+<div class="card" style="max-width:480px">
+  <form method="post">
+    {% csrf_token %}
+    <div class="form-group">
+      <label>Product</label>
+      <input type="text" class="form-control" value="{{ product.name }}" disabled>
+    </div>
+    <div class="form-group">
+      <label>Quantity</label>
+      <input type="number" name="quantity" class="form-control" value="{{ stock.quantity }}" min="0" required>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:20px">
+      <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Save</button>
+      <a href="{% url 'staff_stock_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

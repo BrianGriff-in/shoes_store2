@@ -1,0 +1,51 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+{% block title %}Users{% endblock %}
+{% block topbar_title %}Users{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h4>Customers</h4><div class="breadcrumb"><a href="{% url 'admin_dashboard' %}">Dashboard</a> / Users</div></div>
+</div>
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Username</th><th>Email</th><th>Joined</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.pk }}</td>
+          <td><strong>{{ user.username }}</strong></td>
+          <td style="color:var(--text-muted)">{{ user.email|default:"—" }}</td>
+          <td style="color:var(--text-muted);font-size:13px">{{ user.created_at|date:"M d, Y" }}</td>
+          <td>
+            {% if user.is_active %}
+            <span class="badge badge-success">Active</span>
+            {% else %}
+            <span class="badge badge-danger">Inactive</span>
+            {% endif %}
+          </td>
+          <td style="display:flex;gap:8px">
+            <form method="post" action="{% url 'admin_user_toggle' user.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm {% if user.is_active %}btn-danger{% else %}btn-success{% endif %}">
+                {% if user.is_active %}Deactivate{% else %}Activate{% endif %}
+              </button>
+            </form>
+            <form method="post" action="{% url 'admin_user_delete' user.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-danger" onclick="return confirm('Delete this user?')">
+                <i class="fa fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">No users yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

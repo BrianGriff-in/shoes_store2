@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load socialaccount %}
+
+{% block title %}Login{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+  <div class="auth-card">
+    <div class="card shadow p-4">
+      <h3 class="text-center mb-4">Login</h3>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert alert-danger">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+
+      <form method="POST">
+        {% csrf_token %}
+        <div class="mb-3">
+          <input type="text" name="username" class="form-control" placeholder="Username" required>
+        </div>
+        <div class="mb-3">
+          <input type="password" name="password" class="form-control" placeholder="Password" required>
+        </div>
+        <div class="d-grid mb-2">
+          <button type="submit" class="btn btn-primary">
+            <i class="fa fa-sign-in-alt me-2"></i>Login
+          </button>
+        </div>
+      </form>
+
+      <div class="divider"><span>or</span></div>
+
+      <div class="d-grid mb-2">
+        <a href="{% provider_login_url 'google' %}" class="btn btn-google">
+          <i class="fab fa-google"></i> Continue with Google
+        </a>
+      </div>
+      <div class="d-grid mb-3">
+        <a href="{% provider_login_url 'facebook' %}" class="btn btn-facebook">
+          <i class="fab fa-facebook-f"></i> Continue with Facebook
+        </a>
+      </div>
+
+      <div class="text-center">
+        <a href="{% url 'register' %}">Don't have an account? Register</a><br>
+        <a href="{% url 'forgot_password' %}">Forgot password?</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/auth.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}Carousel{% endblock %}
+{% block topbar_title %}Carousel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>Carousel Management</h4>
+    <div class="breadcrumb"><a href="{% url 'staff_dashboard' %}">Dashboard</a> / Carousel</div>
+  </div>
+  <a href="{% url 'staff_carousel_create' %}" class="btn btn-primary"><i class="fa fa-plus"></i> Add Item</a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Type</th><th>Reference</th><th>Order</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td><span class="badge badge-success">{{ item.type }}</span></td>
+          <td>{{ item.ref_id }}</td>
+          <td>{{ item.display_order }}</td>
+          <td>
+            <a href="{% url 'staff_carousel_delete' item.pk %}" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i> Remove</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:32px">No carousel items yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

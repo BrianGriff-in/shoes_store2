@@ -1,0 +1,53 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+{% block title %}Leave Requests{% endblock %}
+{% block topbar_title %}Leave Requests{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h4>Leave Requests</h4><div class="breadcrumb"><a href="{% url 'admin_dashboard' %}">Dashboard</a> / Leave</div></div>
+</div>
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Staff</th><th>Reason</th><th>Status</th><th>Date</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for leave in leaves %}
+        <tr>
+          <td>{{ leave.pk }}</td>
+          <td><strong>{{ leave.staff.username }}</strong></td>
+          <td style="max-width:300px;font-size:13px">{{ leave.reason }}</td>
+          <td>
+            <span class="badge {% if leave.status == 'approved' %}badge-success{% elif leave.status == 'rejected' %}badge-danger{% else %}badge-warning{% endif %}">
+              {{ leave.get_status_display }}
+            </span>
+          </td>
+          <td style="color:var(--text-muted);font-size:13px">{{ leave.created_at|date:"M d, Y" }}</td>
+          <td>
+            {% if leave.status == 'pending' %}
+            <div style="display:flex;gap:8px">
+              <form method="post" action="{% url 'admin_leave_update' leave.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="approved">
+                <button class="btn btn-sm btn-success"><i class="fa fa-check"></i> Approve</button>
+              </form>
+              <form method="post" action="{% url 'admin_leave_update' leave.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="status" value="rejected">
+                <button class="btn btn-sm btn-danger"><i class="fa fa-xmark"></i> Reject</button>
+              </form>
+            </div>
+            {% else %}
+            <span style="color:var(--text-muted);font-size:13px">Done</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">No leave requests.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

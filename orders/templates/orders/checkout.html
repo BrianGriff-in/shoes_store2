@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:760px">
+  <h4 class="fw-bold mb-4">Checkout</h4>
+
+  <div class="row g-4">
+
+    <!-- Order Summary -->
+    <div class="col-md-7">
+      <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Order Summary</h6>
+          {% for item in items %}
+          <div class="d-flex align-items-center gap-3 mb-3">
+            {% if item.product_color.product.image %}
+            <img src="{{ item.product_color.product.image.url }}"
+                 style="width:60px;height:60px;object-fit:cover;border-radius:10px">
+            {% else %}
+            <div style="width:60px;height:60px;background:#f0f0f0;border-radius:10px;
+                        display:flex;align-items:center;justify-content:center;">
+              <i class="fa fa-shoe-prints text-muted"></i>
+            </div>
+            {% endif %}
+            <div class="flex-grow-1">
+              <p class="fw-bold mb-0" style="font-size:14px">{{ item.product_color.product.name }}</p>
+              <small class="text-muted">{{ item.product_color.color_name }} | {{ item.size.size_label }} | x{{ item.quantity }}</small>
+            </div>
+            <span class="fw-bold" style="font-size:14px">
+              ${{ item.product_color.product.price }}
+            </span>
+          </div>
+          {% endfor %}
+          <hr>
+          <div class="d-flex justify-content-between fw-bold">
+            <span>Total</span>
+            <span>${{ total }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checkout Form -->
+    <div class="col-md-5">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Delivery Info</h6>
+          <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="font-size:13px">Phone Number</label>
+              <input type="text" name="phone_number" class="form-control rounded-3"
+                     placeholder="e.g. 012 345 678" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label fw-semibold" style="font-size:13px">Delivery Location</label>
+              <textarea name="location" class="form-control rounded-3" rows="3"
+                        placeholder="Your address or Google Maps link..." required></textarea>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label fw-semibold" style="font-size:13px">Payment Method</label>
+              <select name="method" class="form-select rounded-3">
+                <option value="bakong">Bakong QR</option>
+                <option value="aba">ABA</option>
+                <option value="acleda">ACLEDA</option>
+                <option value="wing">Wing</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-dark rounded-pill w-100 fw-semibold">
+              Place Order — ${{ total }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

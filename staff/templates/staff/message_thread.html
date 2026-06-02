@@ -1,0 +1,33 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}Chat with {{ chat_user.username }}{% endblock %}
+{% block topbar_title %}Chat{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>Chat with {{ chat_user.username }}</h4>
+    <div class="breadcrumb"><a href="{% url 'staff_message_list' %}">Messages</a> / Thread</div>
+  </div>
+</div>
+
+<div class="card chat-container">
+  <div class="chat-messages" id="chatMessages">
+    {% for msg in thread %}
+      <div>
+        <div class="chat-bubble {% if msg.sender_role == 'staff' %}from-staff{% else %}from-user{% endif %}">
+          {{ msg.content }}
+          <span class="time">{{ msg.created_at|date:"M d, g:i A" }}</span>
+        </div>
+      </div>
+    {% empty %}
+      <div style="text-align:center;color:var(--text-muted);margin:auto">No messages yet. Say hello!</div>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="chat-input-bar">
+    {% csrf_token %}
+    <input type="text" name="content" placeholder="Type a message..." autocomplete="off" required>
+    <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane"></i></button>
+  </form>
+</div>
+{% endblock %}

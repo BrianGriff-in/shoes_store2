@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Order #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width:760px">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{% url 'order_list' %}" class="btn btn-sm btn-outline-secondary rounded-pill">
+      <i class="fa fa-arrow-left"></i> Back
+    </a>
+    <h4 class="fw-bold mb-0">Order #{{ order.pk }}</h4>
+    <span class="badge rounded-pill px-3
+      {% if order.status == 'delivered' %}bg-success
+      {% elif order.status == 'cancelled' or order.status == 'refunded' %}bg-danger
+      {% elif order.status == 'processing' %}bg-primary
+      {% else %}bg-warning text-dark{% endif %}">
+      {{ order.get_status_display }}
+    </span>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-md-7">
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Items</h6>
+          {% for item in order.items.all %}
+          <div class="d-flex align-items-center gap-3 mb-3">
+            {% if item.product_color.product.image %}
+            <img src="{{ item.product_color.product.image.url }}"
+                 style="width:60px;height:60px;object-fit:cover;border-radius:10px">
+            {% else %}
+            <div style="width:60px;height:60px;background:#f0f0f0;border-radius:10px;
+                        display:flex;align-items:center;justify-content:center;">
+              <i class="fa fa-shoe-prints text-muted"></i>
+            </div>
+            {% endif %}
+            <div class="flex-grow-1">
+              <p class="fw-bold mb-0" style="font-size:14px">{{ item.product_color.product.name }}</p>
+              <small class="text-muted">
+                {{ item.product_color.color_name }} | {{ item.size.size_label }} | x{{ item.quantity }}
+              </small>
+            </div>
+            <span class="fw-bold">${{ item.get_subtotal }}</span>
+          </div>
+          {% endfor %}
+          <hr>
+          <div class="d-flex justify-content-between fw-bold">
+            <span>Total</span>
+            <span>${{ order.total_amount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-5">
+      <div class="card border-0 shadow-sm rounded-4 mb-3">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Delivery Info</h6>
+          <p class="mb-1" style="font-size:14px"><i class="fa fa-phone me-2 text-muted"></i>{{ order.phone_number }}</p>
+          <p class="mb-0" style="font-size:14px"><i class="fa fa-location-dot me-2 text-muted"></i>{{ order.location }}</p>
+        </div>
+      </div>
+      <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+          <h6 class="fw-bold mb-3">Payment</h6>
+          <p class="mb-1" style="font-size:14px">
+            <i class="fa fa-credit-card me-2 text-muted"></i>{{ order.payment.get_method_display }}
+          </p>
+          <p class="mb-0" style="font-size:14px">
+            <i class="fa fa-circle me-2 {% if order.payment.is_confirmed %}text-success{% else %}text-warning{% endif %}"></i>
+            {% if order.payment.is_confirmed %}Confirmed{% else %}Pending{% endif %}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

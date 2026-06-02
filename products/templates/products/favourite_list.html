@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}My Favourites{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <h4 class="fw-bold mb-4">My Favourites</h4>
+
+  {% if favourites %}
+  <div class="row g-4">
+    {% for fav in favourites %}
+    <div class="col-6 col-md-4 col-lg-3 product-card-wrapper" data-name="{{ fav.product.name }}">
+      <div class="card product-card shadow-sm">
+        <div class="position-relative">
+          {% if fav.product.image %}
+          <img src="{{ fav.product.image.url }}" class="card-img-top" alt="{{ fav.product.name }}">
+          {% else %}
+          <div class="card-img-top d-flex align-items-center justify-content-center"
+               style="height:220px;background:#f3f3f3;">
+            <i class="fa fa-shoe-prints fa-3x text-muted"></i>
+          </div>
+          {% endif %}
+          <span class="badge-gender badge-{{ fav.product.gender }}">{{ fav.product.get_gender_display }}</span>
+          {% if fav.product.discount %}
+          <span class="badge-discount">-{{ fav.product.discount }}%</span>
+          {% endif %}
+        </div>
+        <div class="card-body">
+          <p class="card-title">{{ fav.product.name }}</p>
+          <p class="card-category">{{ fav.product.category.name }}</p>
+          <div class="d-flex align-items-center justify-content-between">
+            <span class="fw-bold">${{ fav.product.price }}</span>
+            <div>
+              {% for color in fav.product.colors.all %}
+              <span class="color-dot" style="background:{{ color.color_name }}"></span>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <a href="{% url 'product_detail' fav.product.pk %}"
+               class="btn btn-dark rounded-pill w-100 fw-semibold" style="font-size:13px">
+              View
+            </a>
+            <button class="btn btn-outline-danger rounded-pill fw-semibold px-3"
+                    style="font-size:13px"
+                    onclick="removeFavourite({{ fav.product.pk }}, this)">
+              <i class="fa fa-heart-crack"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% else %}
+  <div class="text-center py-5">
+    <i class="fa fa-heart fa-3x text-muted mb-3"></i>
+    <p class="text-muted">No favourites yet.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-dark rounded-pill px-4">Browse Products</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function removeFavourite(productId, btn) {
+  fetch("{% url 'favourite_add' %}", {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+    body: JSON.stringify({ product_id: productId })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.success) {
+      btn.closest('.product-card-wrapper').remove();
+      showToast('Removed from favourites', 'danger');
+    }
+  });
+}
+</script>
+{% endblock %}

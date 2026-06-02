@@ -1,0 +1,47 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}Sizes — {{ color.color_name }}{% endblock %}
+{% block topbar_title %}Sizes{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>Sizes: {{ color.product.name }} / {{ color.color_name }}</h4>
+    <div class="breadcrumb">
+      <a href="{% url 'staff_product_list' %}">Products</a> /
+      <a href="{% url 'staff_color_list' color.product_id %}">Colors</a> /
+      Sizes
+    </div>
+  </div>
+  <a href="{% url 'staff_size_create' color.pk %}" class="btn btn-primary"><i class="fa fa-plus"></i> Add Size</a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Size</th><th>Available</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for s in sizes %}
+        <tr>
+          <td><strong>{{ s.size_label }}</strong></td>
+          <td>
+            {% if s.is_available %}
+              <span class="badge badge-success">Yes</span>
+            {% else %}
+              <span class="badge badge-danger">No</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'staff_size_edit' s.pk %}" class="btn btn-sm btn-secondary"><i class="fa fa-pen"></i></a>
+            <a href="{% url 'staff_size_delete' s.pk %}" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:32px">No sizes yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

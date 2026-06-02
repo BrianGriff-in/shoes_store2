@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Staff — {% block title %}Dashboard{% endblock %}</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+  <link href="{% static 'css/staff.css' %}" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar-brand">
+    <div class="logo-icon">👟</div>
+    <span>Kicks</span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a href="{% url 'home' %}" style="margin-bottom:10px">
+    <i class="fa fa-store"></i> Back to Store
+    </a>
+    <div class="nav-section">Main</div>
+    <a href="{% url 'staff_dashboard' %}"><i class="fa fa-gauge"></i> Dashboard</a>
+
+    <div class="nav-section">Catalogue</div>
+    <a href="{% url 'staff_category_list' %}"><i class="fa fa-folder"></i> Categories</a>
+    <a href="{% url 'staff_product_list' %}"><i class="fa fa-box"></i> Products</a>
+    <a href="{% url 'staff_stock_list' %}"><i class="fa fa-warehouse"></i> Stock</a>
+
+    <div class="nav-section">Orders</div>
+    <a href="{% url 'staff_order_list' %}"><i class="fa fa-bag-shopping"></i> Orders</a>
+    {% comment %} <a href="{% url 'staff_promotion_list' %}"><i class="fa fa-bullhorn"></i> Promotions</a>
+    <a href="{% url 'staff_carousel_list' %}"><i class="fa fa-images"></i> Carousel</a>
+
+    <div class="nav-section">Communication</div>
+    <a href="{% url 'staff_message_list' %}"><i class="fa fa-message"></i> Messages</a> {% endcomment %}
+
+    <div class="nav-section">HR</div>
+    <a href="{% url 'staff_leave_list' %}"><i class="fa fa-calendar-days"></i> Leave Requests</a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <a href="{% url 'logout' %}"><i class="fa fa-right-from-bracket"></i> Logout</a>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main-wrapper">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="sidebarToggle" style="background:none;border:none;cursor:pointer;font-size:18px;color:#666;display:none">
+        <i class="fa fa-bars"></i>
+      </button>
+      <span class="topbar-title">{% block topbar_title %}Dashboard{% endblock %}</span>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-user">
+        <div class="avatar">{{ request.user.display_name|first|upper }}</div>
+        <span>{{ request.user.display_name }}</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-content">
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="alert alert-{{ msg.tags }}">
+          <i class="fa fa-circle-check"></i> {{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="{% static 'js/staff.js' %}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

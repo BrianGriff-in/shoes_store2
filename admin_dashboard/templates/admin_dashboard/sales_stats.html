@@ -1,0 +1,85 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+{% block title %}Sales Stats{% endblock %}
+{% block topbar_title %}Sales Stats{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h4>Sales Stats</h4><div class="breadcrumb"><a href="{% url 'admin_dashboard' %}">Dashboard</a> / Stats</div></div>
+</div>
+
+<!-- Period filter -->
+<div style="display:flex;gap:10px;margin-bottom:24px">
+  {% for p, label in periods %}
+  <button class="btn {% if period == p %}btn-primary{% else %}btn-secondary{% endif %} period-btn" data-period="{{ p }}">
+    {{ label }}
+  </button>
+  {% endfor %}
+</div>
+
+<!-- Summary cards -->
+<div class="stat-grid" style="margin-bottom:24px" id="statCards">
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fa fa-dollar-sign"></i></div>
+    <div><div class="stat-value" id="statRevenue">${{ revenue }}</div><div class="stat-label">Revenue</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon indigo"><i class="fa fa-bag-shopping"></i></div>
+    <div><div class="stat-value" id="statOrders">{{ order_count }}</div><div class="stat-label">Orders</div></div>
+  </div>
+</div>
+
+<!-- Best selling table -->
+<div class="card">
+  <div class="card-header"><h5>Best Selling Products</h5></div>
+  <div class="table-wrapper">
+    <table id="bestSellingTable">
+      <thead><tr><th>Rank</th><th>Product</th><th>Units Sold</th></tr></thead>
+      <tbody id="bestSellingBody">
+        {% for item in best_selling %}
+        <tr>
+          <td><strong>#{{ forloop.counter }}</strong></td>
+          <td>{{ item.product_color__product__name }}</td>
+          <td><span class="badge badge-success">{{ item.total_sold }}</span></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:24px">No data yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.period-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const period = this.dataset.period;
+    document.querySelectorAll('.period-btn').forEach(b => b.classList.replace('btn-primary', 'btn-secondary'));
+    this.classList.replace('btn-secondary', 'btn-primary');
+
+    fetch(`{% url 'admin_sales_stats' %}?period=${period}`, {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    })
+    .then(r => r.json())
+    .then(data => {
+      document.getElementById('statRevenue').textContent = '$' + data.revenue;
+      document.getElementById('statOrders').textContent  = data.order_count;
+
+      const tbody = document.getElementById('bestSellingBody');
+      if (data.best_selling.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:24px">No data yet.</td></tr>';
+      } else {
+        tbody.innerHTML = data.best_selling.map((item, i) => `
+          <tr>
+            <td><strong>#${i+1}</strong></td>
+            <td>${item.product_color__product__name}</td>
+            <td><span class="badge badge-success">${item.total_sold}</span></td>
+          </tr>
+        `).join('');
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block topbar_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>Welcome back, {{ request.user.username }} 👋</h4>
+    <div class="breadcrumb">Admin Portal</div>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="stat-icon indigo"><i class="fa fa-bag-shopping"></i></div>
+    <div><div class="stat-value">{{ total_orders }}</div><div class="stat-label">Total Orders</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon green"><i class="fa fa-dollar-sign"></i></div>
+    <div><div class="stat-value">${{ total_revenue }}</div><div class="stat-label">Total Revenue</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon blue"><i class="fa fa-users"></i></div>
+    <div><div class="stat-value">{{ total_users }}</div><div class="stat-label">Customers</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon yellow"><i class="fa fa-user-tie"></i></div>
+    <div><div class="stat-value">{{ total_staff }}</div><div class="stat-label">Staff Members</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="fa fa-clock"></i></div>
+    <div><div class="stat-value">{{ pending_orders }}</div><div class="stat-label">Pending Orders</div></div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-icon red"><i class="fa fa-circle-exclamation"></i></div>
+    <div><div class="stat-value">{{ pending_complaints }}</div><div class="stat-label">Complaints</div></div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 340px;gap:24px">
+
+  <!-- Recent Orders -->
+  <div class="card">
+    <div class="card-header">
+      <h5>Recent Orders</h5>
+      <a href="{% url 'admin_order_list' %}" class="btn btn-sm btn-secondary">View All</a>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th><th></th></tr>
+        </thead>
+        <tbody>
+          {% for order in recent_orders %}
+          <tr>
+            <td><strong>#{{ order.pk }}</strong></td>
+            <td>{{ order.user.username }}</td>
+            <td><strong>${{ order.total_amount }}</strong></td>
+            <td>
+              <span class="badge {% if order.status == 'delivered' %}badge-success{% elif order.status == 'processing' %}badge-info{% elif order.status == 'cancelled' or order.status == 'refunded' %}badge-danger{% else %}badge-warning{% endif %}">
+                {{ order.get_status_display }}
+              </span>
+            </td>
+            <td style="color:var(--text-muted);font-size:13px">{{ order.created_at|date:"M d" }}</td>
+            <td><a href="{% url 'admin_order_detail' order.pk %}" class="btn btn-sm btn-secondary"><i class="fa fa-eye"></i></a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:24px">No orders yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:20px">
+
+    <!-- Best Selling -->
+    <div class="card">
+      <div class="card-header"><h5>Best Selling</h5></div>
+      <div class="card-body" style="padding:16px">
+        {% for item in best_selling %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:13px;font-weight:600">{{ item.product_color__product__name }}</span>
+          <span class="badge badge-success">{{ item.total_sold }} sold</span>
+        </div>
+        {% empty %}
+        <p style="color:var(--text-muted);font-size:13px;text-align:center;padding:16px 0">No data yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Low Stock -->
+    <div class="card">
+      <div class="card-header"><h5>⚠️ Low Stock</h5></div>
+      <div class="card-body" style="padding:16px">
+        {% for stock in low_stock %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)">
+          <span style="font-size:13px;font-weight:600">{{ stock.product.name }}</span>
+          <span class="badge badge-danger">{{ stock.quantity }} left</span>
+        </div>
+        {% empty %}
+        <p style="color:var(--text-muted);font-size:13px;text-align:center;padding:16px 0">All stocked up!</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

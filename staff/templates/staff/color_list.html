@@ -1,0 +1,47 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}Colors — {{ product.name }}{% endblock %}
+{% block topbar_title %}Colors{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>Colors: {{ product.name }}</h4>
+    <div class="breadcrumb">
+      <a href="{% url 'staff_product_list' %}">Products</a> / Colors
+    </div>
+  </div>
+  <a href="{% url 'staff_color_create' product.pk %}" class="btn btn-primary"><i class="fa fa-plus"></i> Add Color</a>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Color</th><th>Preview</th><th>Available</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for c in colors %}
+        <tr>
+          <td><strong>{{ c.color_name }}</strong></td>
+          <td><span class="color-dot" style="background:{{ c.color_name|lower }}"></span></td>
+          <td>
+            {% if c.is_available %}
+              <span class="badge badge-success">Yes</span>
+            {% else %}
+              <span class="badge badge-danger">No</span>
+            {% endif %}
+          </td>
+          <td>
+            <a href="{% url 'staff_size_list' c.pk %}" class="btn btn-sm btn-success" title="Sizes"><i class="fa fa-ruler"></i></a>
+            <a href="{% url 'staff_color_edit' c.pk %}" class="btn btn-sm btn-secondary"><i class="fa fa-pen"></i></a>
+            <a href="{% url 'staff_color_delete' c.pk %}" class="btn btn-sm btn-danger"><i class="fa fa-trash"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:32px">No colors yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

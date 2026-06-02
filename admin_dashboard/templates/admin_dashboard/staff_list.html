@@ -1,0 +1,42 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+{% block title %}Staff{% endblock %}
+{% block topbar_title %}Staff{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h4>Staff</h4><div class="breadcrumb"><a href="{% url 'admin_dashboard' %}">Dashboard</a> / Staff</div></div>
+  <a href="{% url 'admin_staff_create' %}" class="btn btn-primary"><i class="fa fa-plus"></i> Add Staff</a>
+</div>
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Username</th><th>Display Name</th><th>Incentive</th><th>Holiday Balance</th><th>Joined</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for s in staff %}
+        <tr>
+          <td>{{ s.pk }}</td>
+          <td><strong>{{ s.username }}</strong></td>
+          <td>{{ s.display_name|default:"—" }}</td>
+          <td>${{ s.incentive|default:"0" }}</td>
+          <td>{{ s.holiday_balance|default:"0" }} days</td>
+          <td style="color:var(--text-muted);font-size:13px">{{ s.created_at|date:"M d, Y" }}</td>
+          <td style="display:flex;gap:8px">
+            <a href="{% url 'admin_staff_edit' s.pk %}" class="btn btn-sm btn-secondary"><i class="fa fa-pen"></i></a>
+            <form method="post" action="{% url 'admin_staff_delete' s.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-sm btn-danger" onclick="return confirm('Delete this staff?')">
+                <i class="fa fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px">No staff yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

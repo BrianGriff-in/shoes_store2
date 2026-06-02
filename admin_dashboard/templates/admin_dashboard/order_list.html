@@ -1,0 +1,38 @@
+{% extends 'admin_dashboard/base_admin.html' %}
+{% block title %}Orders{% endblock %}
+{% block topbar_title %}Orders{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div><h4>All Orders</h4><div class="breadcrumb"><a href="{% url 'admin_dashboard' %}">Dashboard</a> / Orders</div></div>
+</div>
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>#</th><th>Customer</th><th>Phone</th><th>Total</th><th>Payment</th><th>Status</th><th>Date</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>#{{ order.pk }}</strong></td>
+          <td>{{ order.user.username }}</td>
+          <td style="font-size:13px">{{ order.phone_number }}</td>
+          <td><strong>${{ order.total_amount }}</strong></td>
+          <td style="font-size:13px">{{ order.payment.get_method_display|default:"—" }}</td>
+          <td>
+            <span class="badge {% if order.status == 'delivered' %}badge-success{% elif order.status == 'processing' %}badge-info{% elif order.status == 'cancelled' or order.status == 'refunded' %}badge-danger{% else %}badge-warning{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+          </td>
+          <td style="color:var(--text-muted);font-size:13px">{{ order.created_at|date:"M d, Y" }}</td>
+          <td><a href="{% url 'admin_order_detail' order.pk %}" class="btn btn-sm btn-primary"><i class="fa fa-eye"></i></a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">No orders yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

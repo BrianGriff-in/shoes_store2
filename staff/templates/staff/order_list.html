@@ -1,0 +1,65 @@
+{% extends 'staff/base_staff.html' %}
+{% block title %}Orders{% endblock %}
+{% block topbar_title %}Orders{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h4>All Orders</h4>
+    <div class="breadcrumb"><a href="{% url 'staff_dashboard' %}">Dashboard</a> / Orders</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Customer</th>
+          <th>Phone</th>
+          <th>Total</th>
+          <th>Payment</th>
+          <th>Status</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><strong>#{{ order.pk }}</strong></td>
+          <td>{{ order.user.username }}</td>
+          <td>{{ order.phone_number }}</td>
+          <td><strong>${{ order.total_amount }}</strong></td>
+          <td style="font-size:13px">{{ order.payment.get_method_display|default:"—" }}</td>
+          <td>
+            {% if order.status == 'delivered' %}
+              <span class="badge badge-success">Delivered</span>
+            {% elif order.status == 'processing' %}
+              <span class="badge badge-info">Processing</span>
+            {% elif order.status == 'cancelled' %}
+              <span class="badge badge-danger">Cancelled</span>
+            {% elif order.status == 'refunded' %}
+              <span class="badge badge-danger">Refunded</span>
+            {% else %}
+              <span class="badge badge-warning">Pending</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--text-muted);font-size:13px">{{ order.created_at|date:"M d, Y" }}</td>
+          <td>
+            <a href="{% url 'staff_order_detail' order.pk %}" class="btn btn-sm btn-primary">
+              <i class="fa fa-eye"></i> View
+            </a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" style="text-align:center;color:var(--text-muted);padding:32px">No orders yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
